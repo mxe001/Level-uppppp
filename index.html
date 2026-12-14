@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYSTEM | การเตรียมพร้อมสู่ความแข็งแกร่ง (Solo Leveling Fitness)</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Orbitron, Rajdhani สำหรับตัวเลข/อังกฤษ และ Prompt/Kanit สำหรับภาษาไทย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Prompt:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #050a14;
+      --panel-bg: rgba(8, 18, 36, 0.9);
+      --primary: #00e5ff;
+      --primary-dim: rgba(0, 229, 255, 0.25);
+      --secondary: #0077ff;
+      --glow: 0 0 15px rgba(0, 229, 255, 0.45), inset 0 0 15px rgba(0, 119, 255, 0.25);
+      --text-glow: 0 0 10px rgba(0, 229, 255, 0.8);
+    }
+
+    body.penalty-mode {
+      --bg-dark: #140307;
+      --panel-bg: rgba(36, 6, 14, 0.94);
+      --primary: #ff2a55;
+      --primary-dim: rgba(255, 42, 85, 0.25);
+      --secondary: #b30024;
+      --glow: 0 0 20px rgba(255, 42, 85, 0.65), inset 0 0 20px rgba(255, 42, 85, 0.35);
+      --text-glow: 0 0 12px rgba(255, 42, 85, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    input, select {
+      user-select: text;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #e6f4ff;
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease;
+      background-image: 
+        radial-gradient(circle at 50% 0%, var(--primary-dim) 0%, transparent 65%),
+        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    body.penalty-mode {
+      background-image: 
+        radial-gradient(circle at 50% 0%, rgba(255, 42, 85, 0.3) 0%, transparent 70%),
+        linear-gradient(rgba(255, 42, 85, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 85, 0.05) 1px, transparent 1px);
+    }
+
+    .font-tech {
+      font-family: 'Orbitron', 'Rajdhani', sans-serif;
+    }
+
+    /* กรอบหน้าต่างระบบ Solo Leveling */
+    .system-window {
+      background: var(--panel-bg);
+      border: 1px solid var(--primary);
+      box-shadow: var(--glow);
+      backdrop-filter: blur(12px);
+      position: relative;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* มุมตัดเรืองแสงสไตล์ไซไฟ */
+    .system-window::before,
+    .system-window::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: var(--primary);
+      border-style: solid;
+      pointer-events: none;
+      transition: all 0.35s ease;
+    }
+
+    .system-window::before {
+      top: -2px;
+      left: -2px;
+      border-width: 3px 0 0 3px;
+    }
+
+    .system-window::after {
+      bottom: -2px;
+      right: -2px;
+      border-width: 0 3px 3px 0;
+    }
+
+    .system-glow-text {
+      color: var(--primary);
+      text-shadow: var(--text-glow);
+    }
+
+    .system-btn {
+      background: rgba(0, 119, 255, 0.16);
+      border: 1px solid var(--primary);
+      color: #ffffff;
+      transition: all 0.18s ease;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .system-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #050a14;
+      box-shadow: 0 0 15px var(--primary);
+      font-weight: 600;
+    }
+
+    .system-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .system-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    body.penalty-mode .system-btn {
+      background: rgba(255, 42, 85, 0.18);
+    }
+    body.penalty-mode .system-btn:hover:not(:disabled) {
+      background: #ff2a55;
+      color: #ffffff;
+    }
+
+    @keyframes systemOpen {
+      0% {
+        opacity: 0;
+        transform: scaleY(0.92) scaleX(0.97);
+        filter: brightness(1.6);
+      }
+      100% {
+        opacity: 1;
+        transform: scaleY(1) scaleX(1);
+        filter: brightness(1);
+      }
+    }
+
+    .animate-system-open {
+      animation: systemOpen 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .scanline {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 229, 255, 0.02) 50%,
+        rgba(0, 229, 255, 0.02)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050a14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--secondary);
+      border-radius: 3px;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 42, 85, 0.5); }
+      50% { box-shadow: 0 0 28px rgba(255, 42, 85, 0.95); }
+    }
+    .penalty-pulse {
+      animation: pulseBorder 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400 selection:text-slate-950">
+  <div class="scanline"></div>
+
+  <!-- Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-cyan-500/30 bg-[#050a14]/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg border border-cyan-400 flex items-center justify-center bg-cyan-500/10 shadow-[0_0_12px_rgba(0,229,255,0.4)]">
+          <!-- Shield SVG -->
+          <svg class="w-5 h-5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M12 8v4"/><path d="M12 16h.01"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-tech font-bold tracking-widest text-sm sm:text-base system-glow-text">SYSTEM INTERFACE</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 font-tech">v3.0 STABLE</span>
+          </div>
+          <p class="text-xs text-slate-400">ระบบพัฒนาศักยภาพทางกายภาพของเพลเยอร์</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Streak Badge -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-400/40 text-amber-300" title="จำนวนวันที่เช็กอินติดต่อกัน">
+          <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67zM11.71 19c-1.78 0-3.22-1.4-3.22-3.14 0-1.62 1.05-2.76 2.81-3.12 1.77-.36 3.6-1.21 4.62-2.58.39 1.29.59 2.65.59 4.04 0 2.65-2.15 4.8-4.8 4.8z"/>
+          </svg>
+          <span class="font-tech font-bold text-sm" id="streakDisplay">0</span>
+          <span class="text-xs hidden sm:inline">วันต่อเนื่อง</span>
+        </div>
+
+        <!-- Notification Center Button -->
+        <button id="notifCenterBtn" type="button" class="relative p-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-500/20 text-cyan-300 transition cursor-pointer" title="ศูนย์การแจ้งเตือนและตั้งเวลาแจ้งเตือน">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span id="unreadNotifBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white font-tech text-[10px] font-bold flex items-center justify-center shadow-[0_0_8px_#ff2a55]">0</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="soundToggleBtn" type="button" class="p-2 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-500/20 text-cyan-300 transition cursor-pointer" title="เปิด/ปิด เอฟเฟกต์เสียง">
+          <svg id="soundIconOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundIconOff" class="w-4 h-4 hidden text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <!-- Penalty Simulation Toggle -->
+        <button id="penaltyToggleBtn" type="button" class="px-3 py-1.5 rounded-lg border border-rose-500/60 bg-rose-950/40 hover:bg-rose-600 hover:text-white text-rose-300 text-xs font-medium flex items-center gap-1.5 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M8 20v2h8v-2"/><path d="m12.5 17-.5-1-.5 1h1z"/><path d="M16 20a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20"/>
+          </svg>
+          <span id="penaltyBtnText">จำลอง Penalty Zone</span>
+        </button>
+
+        <!-- Hard Reset Data Button (Safe recovery) -->
+        <button id="hardResetBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-600/70 bg-slate-900/60 hover:border-amber-400 hover:text-amber-300 text-slate-300 text-xs flex items-center gap-1 transition cursor-pointer" title="รีเซ็ตข้อมูลทั้งหมดกลับสู่ค่าเริ่มต้น">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          </svg>
+          <span class="hidden md:inline">รีเซ็ตข้อมูล</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- SYSTEM NOTIFICATION BANNER -->
+    <div id="systemAlertBanner" class="hidden mb-6 system-window rounded-lg p-4 border-cyan-400 bg-gradient-to-r from-cyan-950/90 via-[#081730]/95 to-blue-950/90">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <div class="p-2 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-300 shrink-0 mt-0.5">
+            <svg class="w-5 h-5 animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-tech text-[11px] font-bold tracking-widest text-cyan-300">[SYSTEM NOTIFICATION]</span>
+              <span id="systemAlertTime" class="text-[11px] font-tech text-slate-400"></span>
+            </div>
+            <p id="systemAlertText" class="text-sm text-white mt-0.5 leading-relaxed"></p>
+          </div>
+        </div>
+        <button id="dismissAlertBannerBtn" type="button" class="self-end sm:self-center px-3 py-1.5 rounded-lg border border-cyan-500/40 hover:bg-cyan-500/20 text-xs text-cyan-200 transition shrink-0 cursor-pointer">
+          รับทราบ
+        </button>
+      </div>
+    </div>
+    
+    <!-- Banner แจ้งเตือนเมื่ออยู่ใน Penalty Zone -->
+    <div id="penaltyBanner" class="hidden mb-6 system-window penalty-pulse rounded-lg p-4 sm:p-5 border-rose-500 bg-rose-950/80">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="p-2.5 rounded-lg bg-rose-500/20 border border-rose-500 text-rose-400 shrink-0 mt-0.5">
+            <svg class="w-6 h-6 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-tech font-bold text-rose-400 text-lg tracking-wider">[คำเตือนฉุกเฉิน: PENALTY ZONE]</h2>
+            <p class="text-sm text-rose-100 mt-1">
+              คุณล้มเหลวในการทำเควสประจำวัน! ระบบได้เคลื่อนย้ายคุณมายัง <span class="font-bold text-rose-300">พื้นที่ลงโทษ</span> 
+              จงทำภารกิจเอาตัวรอดด้านล่างให้สำเร็จเพื่อปลดล็อกระบบกลับสู่สภาวะปกติ
+            </p>
+          </div>
+        </div>
+        <div class="w-full sm:w-auto flex flex-col sm:items-end gap-2 shrink-0 bg-black/40 p-3 rounded-lg border border-rose-500/40">
+          <span class="text-xs text-rose-300">ภารกิจเอาตัวรอด: วิ่งหนีอสูรทะเลทราย (Burpees / วิ่งอยู่กับที่ 30 วินาที)</span>
+          <button id="completePenaltyBtn" type="button" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs tracking-wider shadow-[0_0_15px_rgba(255,42,85,0.6)] transition cursor-pointer">
+            ยืนยันการเอาตัวรอดสำเร็จ
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid Layout: Left = Player Status, Right = Daily Quest -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- LEFT COLUMN: PLAYER STATUS WINDOW (5 cols) -->
+      <section class="lg:col-span-5 system-window rounded-lg p-5 sm:p-6 animate-system-open">
+        <div class="flex items-center justify-between border-b border-cyan-500/30 pb-3 mb-5">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rotate-45 bg-cyan-400 shadow-[0_0_8px_#00e5ff]"></span>
+            <h2 class="font-tech font-bold tracking-widest text-base sm:text-lg system-glow-text">STATUS</h2>
+          </div>
+          <span class="text-xs font-tech text-cyan-300/70 tracking-wider">PLAYER INFO</span>
+        </div>
+
+        <!-- Player Name & Rank -->
+        <div class="bg-black/35 rounded-lg p-4 border border-cyan-500/20 mb-5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-full">
+              <div class="text-xs text-slate-400 mb-1 flex items-center justify-between">
+                <span>ชื่อผู้เล่น (NAME)</span>
+                <button id="editNameBtn" type="button" class="text-cyan-400 hover:text-cyan-200 flex items-center gap-1 text-[11px] cursor-pointer">
+                  <span>✎ แก้ไขชื่อ</span>
+                </button>
+              </div>
+              <div id="playerNameDisplay" class="text-xl sm:text-2xl font-bold text-white tracking-wide truncate">ซอง จินอู (Player)</div>
+              <div id="playerNameEditBox" class="hidden mt-1.5 flex gap-2">
+                <input type="text" id="playerNameInput" maxlength="24" class="w-full bg-slate-900/90 border border-cyan-400 rounded-lg px-2.5 py-1.5 text-sm text-white focus:outline-none" placeholder="ใส่ชื่อฮันเตอร์ของคุณ..." />
+                <button id="saveNameBtn" type="button" class="system-btn px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0">บันทึก</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-slate-400">ฉายา / แรงก์ (RANK & TITLE)</div>
+              <div id="playerTitleDisplay" class="text-sm font-semibold text-cyan-300 mt-0.5">E-Rank Hunter • ผู้เริ่มต้นฝึกฝน</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">LEVEL</div>
+              <div id="playerLevelDisplay" class="font-tech font-black text-3xl system-glow-text leading-none">1</div>
+            </div>
+          </div>
+
+          <!-- EXP Bar -->
+          <div class="mt-4">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-400 font-tech">EXP</span>
+              <span class="font-tech text-cyan-300"><span id="currentExpDisplay">0</span> / <span id="maxExpDisplay">100</span></span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/30 p-0.5">
+              <div id="expBarFill" class="h-full bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full transition-all duration-500 shadow-[0_0_10px_#00e5ff]" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Available Stat Points Banner -->
+        <div id="statPointsBanner" class="hidden mb-4 p-3 rounded-lg bg-cyan-500/15 border border-cyan-400 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-cyan-300 font-bold">✦</span>
+            <span class="text-xs sm:text-sm font-medium text-cyan-100">แต้มสถานะคงเหลือ:</span>
+          </div>
+          <span id="availablePointsDisplay" class="font-tech font-bold text-lg text-cyan-300">0</span>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="space-y-3">
+          <div class="text-xs text-slate-400 font-tech tracking-wider flex justify-between">
+            <span>ATTRIBUTES (ค่าสถานะร่างกาย)</span>
+            <span class="text-cyan-400/80">อัปเกรดได้เมื่อเลเวลอัป</span>
+          </div>
+
+          <!-- STR -->
+          <div class="flex items-center justify-between p-3 rounded-lg bg-black/30 border border-white/10 hover:border-cyan-500/40 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-tech font-bold text-xs">STR</div>
+              <div>
+                <div class="text-sm font-semibold text-white">พละกำลัง (Strength)</div>
+                <div class="text-[11px] text-slate-400">พลังกล้ามเนื้อส่วนบนและแรงกด</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="stat-str" class="font-tech font-bold text-xl text-white">10</span>
+              <button data-stat="str" id="btn-up-str" type="button" class="stat-upgrade-btn hidden w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold flex items-center justify-center shadow-[0_0_10px_#00e5ff] transition cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <!-- AGI -->
+          <div class="flex items-center justify-between p-3 rounded-lg bg-black/30 border border-white/10 hover:border-cyan-500/40 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-tech font-bold text-xs">AGI</div>
+              <div>
+                <div class="text-sm font-semibold text-white">ความคล่องตัว (Agility)</div>
+                <div class="text-[11px] text-slate-400">ความเร็วในการกระโดดเชือกและเคลื่อนไหว</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="stat-agi" class="font-tech font-bold text-xl text-white">10</span>
+              <button data-stat="agi" id="btn-up-agi" type="button" class="stat-upgrade-btn hidden w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold flex items-center justify-center shadow-[0_0_10px_#00e5ff] transition cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <!-- VIT -->
+          <div class="flex items-center justify-between p-3 rounded-lg bg-black/30 border border-white/10 hover:border-cyan-500/40 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-tech font-bold text-xs">VIT</div>
+              <div>
+                <div class="text-sm font-semibold text-white">ความแข็งแกร่ง (Vitality)</div>
+                <div class="text-[11px] text-slate-400">พลังแกนกลางลำตัวและการฟื้นฟู</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="stat-vit" class="font-tech font-bold text-xl text-white">10</span>
+              <button data-stat="vit" id="btn-up-vit" type="button" class="stat-upgrade-btn hidden w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold flex items-center justify-center shadow-[0_0_10px_#00e5ff] transition cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <!-- END -->
+          <div class="flex items-center justify-between p-3 rounded-lg bg-black/30 border border-white/10 hover:border-cyan-500/40 transition">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 font-tech font-bold text-xs">END</div>
+              <div>
+                <div class="text-sm font-semibold text-white">ความอึด (Endurance)</div>
+                <div class="text-[11px] text-slate-400">ความทนทานของหัวใจและกล้ามเนื้อขา</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="stat-end" class="font-tech font-bold text-xl text-white">10</span>
+              <button data-stat="end" id="btn-up-end" type="button" class="stat-upgrade-btn hidden w-8 h-8 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold flex items-center justify-center shadow-[0_0_10px_#00e5ff] transition cursor-pointer">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory / Recent Rewards -->
+        <div class="mt-5 pt-4 border-t border-cyan-500/20">
+          <div class="text-xs text-slate-400 mb-2 flex items-center justify-between">
+            <span>ไอเทมและบัฟล่าสุด (SYSTEM INVENTORY)</span>
+            <span id="totalQuestsCleared" class="text-cyan-400 font-tech">เคลียร์แล้ว: 0 ครั้ง</span>
+          </div>
+          <div id="inventoryList" class="flex flex-wrap gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-slate-400">ยังไม่มีไอเทมในกระเป๋า</span>
+          </div>
+        </div>
+
+        <!-- DAILY CHECK-IN & 7-DAY CALENDAR STRIP -->
+        <div class="mt-5 pt-4 border-t border-cyan-500/20">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div>
+              <div class="text-xs font-tech font-bold tracking-wider system-glow-text">DAILY CHECK-IN LOG</div>
+              <div class="text-[11px] text-slate-400">
+                เช็กอินสะสม: <span id="totalCheckinsDisplay" class="font-tech font-bold text-cyan-300">0</span> วัน • 
+                <span id="streakMilestoneLabel" class="text-amber-300">สตรีคเริ่มต้น</span>
+              </div>
+            </div>
+            <button id="checkInBtn" type="button" class="system-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 shrink-0">
+              <span>📅</span>
+              <span id="checkInBtnText">เช็กอินวันนี้</span>
+            </button>
+          </div>
+
+          <!-- 7-Day Visual Strip -->
+          <div id="weeklyCheckinStrip" class="grid grid-cols-7 gap-1.5 mt-2">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: DAILY QUEST WINDOW (7 cols) -->
+      <section class="lg:col-span-7 system-window rounded-lg p-5 sm:p-6 animate-system-open" style="animation-delay: 0.08s;">
+        <!-- Quest Header -->
+        <div class="text-center border-b border-cyan-500/30 pb-4 mb-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/50 mb-2">
+            <span class="font-tech text-xs tracking-widest text-cyan-300 font-bold">✦ QUEST INFO ✦</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold text-white tracking-wide">
+            [เควสประจำวัน: การเตรียมพร้อมสู่ความแข็งแกร่ง]
+          </h1>
+          <p class="text-xs sm:text-sm text-cyan-200/80 mt-1">
+            จงฝึกฝนร่างกายทุกวันเพื่อก้าวข้ามขีดจำกัดของมนุษย์ธรรมดา
+          </p>
+        </div>
+
+        <!-- Difficulty Selector & Reset Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-black/35 p-3 rounded-lg border border-white/10">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-slate-400">ระดับความยาก:</span>
+            <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-cyan-500/30">
+              <button data-rank="E" id="diff-E" type="button" class="diff-btn px-2.5 py-1 rounded text-xs font-tech font-bold transition cursor-pointer">E-RANK</button>
+              <button data-rank="C" id="diff-C" type="button" class="diff-btn px-2.5 py-1 rounded text-xs font-tech font-bold transition cursor-pointer">C-RANK</button>
+              <button data-rank="S" id="diff-S" type="button" class="diff-btn px-2.5 py-1 rounded text-xs font-tech font-bold transition cursor-pointer">S-RANK (ต้นฉบับ)</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="openAddQuestBtn" type="button" class="system-btn px-3 py-1.5 rounded-lg text-xs flex items-center gap-1 font-medium">
+              <span>+ เพิ่มท่าฝึก</span>
+            </button>
+            <button id="resetDailyBtn" type="button" class="px-3 py-1.5 rounded-lg border border-slate-600 hover:border-slate-400 text-slate-300 text-xs flex items-center gap-1 transition cursor-pointer" title="รีเซ็ตความคืบหน้าวันนี้">
+              <span>↺ รีเซ็ตวันนี้</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- GOALS LIST -->
+        <div class="mb-3 flex items-center justify-between">
+          <span class="font-tech font-bold text-sm tracking-widest system-glow-text">GOALS (เป้าหมายที่ต้องทำ)</span>
+          <span id="overallQuestStatus" class="text-xs font-semibold text-amber-400">กำลังดำเนินการ...</span>
+        </div>
+
+        <div id="questListContainer" class="space-y-3.5 mb-6">
+          <!-- Quest Items Rendered by JS -->
+        </div>
+
+        <!-- QUEST COMPLETED & CLAIM REWARD BOX -->
+        <div id="questCompleteBox" class="hidden mb-6 p-5 rounded-lg border-2 border-cyan-400 bg-gradient-to-b from-cyan-950/90 to-blue-950/90 text-center shadow-[0_0_25px_rgba(0,229,255,0.4)]">
+          <div class="font-tech font-black text-xl sm:text-2xl system-glow-text tracking-wider mb-1">
+            QUEST COMPLETED!
+          </div>
+          <p class="text-sm text-cyan-100 mb-4">
+            "คุณได้เอาชนะความขี้เกียจและก้าวข้ามขีดจำกัดของตัวเองอีกขั้นแล้ว"
+          </p>
+          <button id="claimRewardBtn" type="button" class="px-6 py-3 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm sm:text-base tracking-wide shadow-[0_0_20px_#00e5ff] transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 mx-auto cursor-pointer">
+            <span>🎁 รับรางวัลจากระบบ (CLAIM REWARDS)</span>
+          </button>
+        </div>
+
+        <!-- COUNTDOWN TIMER & PENALTY WARNING -->
+        <div class="bg-black/45 rounded-lg p-4 border border-rose-500/30">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pb-3 border-b border-white/10">
+            <div class="flex items-center gap-2 text-slate-300 text-xs sm:text-sm">
+              <span class="text-cyan-400">⏱</span>
+              <span>เวลาที่เหลือก่อนรีเซ็ตเที่ยงคืน:</span>
+            </div>
+            <div id="countdownTimer" class="font-tech font-bold text-2xl sm:text-3xl tracking-widest system-glow-text">
+              00:00:00
+            </div>
+          </div>
+
+          <div class="mt-3 flex items-start gap-2.5 text-xs sm:text-sm">
+            <span class="font-bold text-rose-500 shrink-0">[คำเตือน]:</span>
+            <p class="text-slate-300 leading-relaxed">
+              หากทำเควสประจำวันไม่สำเร็จก่อนหมดเวลา ระบบจะส่งคุณไปยัง 
+              <span class="text-rose-400 font-semibold underline decoration-rose-500/50">"พื้นที่ลงโทษ" (Penalty Zone)</span> 
+              เป็นเวลา 4 ชั่วโมงเพื่อเอาชีวิตรอด
+            </p>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL: REWARD SELECTION -->
+  <div id="rewardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="system-window rounded-xl max-w-md w-full p-6 animate-system-open text-center">
+      <div class="w-14 h-14 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center mx-auto mb-3 shadow-[0_0_20px_rgba(0,229,255,0.5)] text-2xl">
+        🏆
+      </div>
+      <h3 class="font-tech font-bold text-xl system-glow-text tracking-wider">REWARDS ACQUIRED</h3>
+      <p class="text-xs text-slate-300 mt-1 mb-4">ระบบได้มอบรางวัลสำหรับความมุ่งมั่นของคุณ เลือกรับโบนัสพิเศษ 1 อย่าง:</p>
+
+      <div class="bg-black/40 border border-cyan-500/30 rounded-lg p-3 mb-4 text-left text-xs space-y-1.5">
+        <div class="flex justify-between text-cyan-300 font-semibold">
+          <span>• ค่าประสบการณ์ (EXP)</span>
+          <span id="rewardExpText">+100 EXP</span>
+        </div>
+        <div class="flex justify-between text-emerald-300 font-semibold">
+          <span>• แต้มอัปเกรดสถานะ</span>
+          <span>+3 Status Points</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 mb-3 text-left">
+        <button data-bonus="recovery" type="button" class="bonus-choice-btn w-full p-3 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-500/20 hover:border-cyan-300 transition flex items-center gap-3 cursor-pointer">
+          <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 text-lg">❤️‍🩹</div>
+          <div>
+            <div class="text-sm font-bold text-white">1. ฟื้นฟูความเหนื่อยล้า (Full Recovery)</div>
+            <div class="text-[11px] text-slate-400">เพิ่มโบนัสค่า VIT +1 และฟื้นฟูความสดชื่นเต็มร้อย</div>
+          </div>
+        </button>
+
+        <button data-bonus="stats" type="button" class="bonus-choice-btn w-full p-3 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-500/20 hover:border-cyan-300 transition flex items-center gap-3 cursor-pointer">
+          <div class="p-2 rounded-lg bg-cyan-500/20 text-cyan-400 text-lg">⚡</div>
+          <div>
+            <div class="text-sm font-bold text-white">2. แต้มสถานะพิเศษ (+2 Status Points)</div>
+            <div class="text-[11px] text-slate-400">รับแต้มอัปเกรดเพิ่มรวมเป็น +5 แต้มทันที</div>
+          </div>
+        </button>
+
+        <button data-bonus="box" type="button" class="bonus-choice-btn w-full p-3 rounded-lg border border-cyan-500/40 bg-cyan-950/40 hover:bg-cyan-500/20 hover:border-cyan-300 transition flex items-center gap-3 cursor-pointer">
+          <div class="p-2 rounded-lg bg-amber-500/20 text-amber-400 text-lg">📦</div>
+          <div>
+            <div class="text-sm font-bold text-white">3. กล่องสุ่มไอเทมปริศนา (Random Blessed Box)</div>
+            <div class="text-[11px] text-slate-400">สุ่มรับไอเทมระดับ E ถึง S-Rank เข้ากระเป๋า</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD CUSTOM QUEST -->
+  <div id="addQuestModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="system-window rounded-xl max-w-md w-full p-6 animate-system-open">
+      <div class="flex items-center justify-between border-b border-cyan-500/30 pb-3 mb-4">
+        <h3 class="font-tech font-bold text-base system-glow-text">ADD CUSTOM EXERCISE</h3>
+        <button id="closeAddQuestBtn" type="button" class="text-slate-400 hover:text-white px-2 py-1 cursor-pointer">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ชื่อท่าออกกำลังกาย</label>
+          <input type="text" id="customQuestName" placeholder="เช่น ดึงข้อ (Pull-ups) หรือ แพลงก์" class="w-full bg-slate-900 border border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">เป้าหมาย (Target)</label>
+            <input type="number" id="customQuestTarget" value="30" min="1" max="50000" class="w-full bg-slate-900 border border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white font-tech focus:outline-none focus:border-cyan-300" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-300 mb-1">หน่วยนับ</label>
+            <input type="text" id="customQuestUnit" value="ครั้ง" placeholder="ครั้ง / วินาที / กม." class="w-full bg-slate-900 border border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-300 mb-1">ค่าสถานะที่ได้รับเมื่อทำสำเร็จ</label>
+          <select id="customQuestStat" class="w-full bg-slate-900 border border-cyan-500/50 rounded-lg px-3 py-2 text-sm text-white focus:outline-none">
+            <option value="str">STR (พละกำลัง)</option>
+            <option value="agi">AGI (ความคล่องตัว)</option>
+            <option value="vit">VIT (ความแข็งแกร่ง)</option>
+            <option value="end">END (ความอึด)</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancelAddQuestBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-600 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer">ยกเลิก</button>
+          <button id="saveCustomQuestBtn" type="button" class="system-btn px-4 py-2 rounded-lg text-xs font-semibold">เพิ่มลงในเควส</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM HARD RESET -->
+  <div id="confirmResetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="system-window rounded-xl max-w-sm w-full p-6 animate-system-open text-center">
+      <h3 class="font-tech font-bold text-lg text-amber-400 mb-2">SYSTEM DATA RESET</h3>
+      <p class="text-xs text-slate-300 mb-5 leading-relaxed">
+        คุณต้องการล้างข้อมูลความคืบหน้า เลเวล และสถิติทั้งหมด เพื่อเริ่มต้นใหม่ตั้งแต่ Level 1 ใช่หรือไม่?
+      </p>
+      <div class="flex justify-center gap-3">
+        <button id="cancelHardResetBtn" type="button" class="px-4 py-2 rounded-lg border border-slate-600 text-xs text-slate-300 hover:bg-slate-800 cursor-pointer">ยกเลิก</button>
+        <button id="confirmHardResetBtn" type="button" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer">ยืนยันรีเซ็ตทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER NOTIFICATION CENTER -->
+  <div id="notificationDrawer" class="fixed inset-0 z-50 hidden justify-end bg-black/75 backdrop-blur-sm">
+    <div class="system-window w-full max-w-md h-full rounded-none sm:rounded-l-xl p-5 sm:p-6 flex flex-col justify-between overflow-y-auto animate-system-open">
+      <div>
+        <div class="flex items-center justify-between border-b border-cyan-500/30 pb-3 mb-4">
+          <h3 class="font-tech font-bold text-base system-glow-text tracking-wider">🔔 NOTIFICATION CENTER</h3>
+          <button id="closeNotifDrawerBtn" type="button" class="text-slate-400 hover:text-white px-2 py-1 cursor-pointer">✕</button>
+        </div>
+
+        <!-- Browser Notification Permission Box -->
+        <div class="bg-black/40 border border-cyan-500/30 rounded-lg p-3.5 mb-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-semibold text-white">การแจ้งเตือนของเบราว์เซอร์ (Browser Push)</span>
+            <span id="browserNotifStatusBadge" class="text-[10px] font-tech px-2 py-0.5 rounded bg-slate-800 text-slate-300">CHECKING</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
+            อนุญาตให้ระบบส่งการแจ้งเตือนถึงคุณเมื่อถึงเวลาฝึกซ้อมประจำวันหรือเมื่อทำเควสสำเร็จ
+          </p>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="enableBrowserNotifBtn" type="button" class="system-btn px-3 py-1.5 rounded-lg text-xs font-semibold">
+              เปิดการแจ้งเตือนเบราว์เซอร์
+            </button>
+            <button id="testNotifBtn" type="button" class="px-2.5 py-1.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-500/10 text-cyan-200 text-xs transition cursor-pointer">
+              ทดสอบแจ้งเตือน
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Daily Reminder Time Scheduler -->
+        <div class="bg-black/40 border border-cyan-500/30 rounded-lg p-3.5 mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <label for="dailyReminderTimeInput" class="text-xs font-semibold text-white">
+              ⏰ ตั้งเวลาแจ้งเตือนเควสประจำวัน
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-cyan-300">
+              <input type="checkbox" id="dailyReminderEnabledInput" class="accent-cyan-400 w-3.5 h-3.5 rounded" />
+              <span>เปิดใช้งาน</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="time" id="dailyReminderTimeInput" class="bg-slate-900 border border-cyan-500/50 rounded-lg px-3 py-1.5 text-sm font-tech text-white focus:outline-none focus:border-cyan-300" />
+            <span class="text-[11px] text-slate-400">แจ้งเตือนเมื่อเปิดหน้าเว็บตรงเวลา</span>
+          </div>
+        </div>
+
+        <!-- Notification History List -->
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-tech tracking-wider text-slate-300">SYSTEM LOGS (ประวัติการแจ้งเตือน)</span>
+          <button id="clearNotifHistoryBtn" type="button" class="text-[11px] text-slate-400 hover:text-rose-400 transition cursor-pointer">
+            ล้างประวัติ
+          </button>
+        </div>
+        <div id="notificationHistoryList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-cyan-500/20 text-[11px] text-slate-400 flex justify-between">
+        <span>ระบบบันทึกข้อมูลอัตโนมัติในเบราว์เซอร์</span>
+        <span class="font-tech text-cyan-400">AUTO-SYNC READY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SYSTEM NOTIFICATION TOAST -->
+  <div id="systemToastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. WEB AUDIO API (SAFE SYNTHESIZED SFX)
+      // ==========================================
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function initAudio() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+        } catch (e) {
+          // Ignore audio initialization errors
+        }
+      }
+
+      function playSystemSound(type) {
+        if (!soundEnabled) return;
+        try {
+          initAudio();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime;
+
+          if (type === 'click') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(980, now);
+            osc.frequency.exponentialRampToValueAtTime(1480, now + 0.08);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.09);
+          } else if (type === 'complete') {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach(function (freq, i) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, now + i * 0.08);
+              gain.gain.setValueAtTime(0.14, now + i * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.35);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now + i * 0.08);
+              osc.stop(now + i * 0.08 + 0.35);
+            });
+          } else if (type === 'penalty') {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(110, now + 0.35);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          }
+        } catch (e) {
+          // Safe fallback if audio fails
+        }
+      }
+
+      // ==========================================
+      // 2. CONSTANTS & DEFAULT STATE (AUTO-HEAL)
+      // ==========================================
+      const STORAGE_KEY = 'solo_leveling_fitness_v3';
+      const LEGACY_KEYS = ['solo_leveling_fitness_v1', 'solo_leveling_fitness_v2'];
+
+      const DIFFICULTY_PRESETS = {
+        E: { pushups: 20, situps: 20, squats: 20, jumprope: 2000, exp: 80 },
+        C: { pushups: 50, situps: 50, squats: 50, jumprope: 2000, exp: 150 },
+        S: { pushups: 100, situps: 100, squats: 100, jumprope: 2000, exp: 300 }
+      };
+
+      const RANK_TITLES = [
+        { minLv: 1, title: 'E-Rank Hunter • ผู้เริ่มต้นฝึกฝน' },
+        { minLv: 3, title: 'D-Rank Hunter • ผู้ตื่นรู้พลังกาย' },
+        { minLv: 6, title: 'C-Rank Hunter • นักรบผู้ไม่ย่อท้อ' },
+        { minLv: 10, title: 'B-Rank Hunter • ผู้ก้าวข้ามขีดจำกัด' },
+        { minLv: 15, title: 'A-Rank Hunter • จอมทัพแห่งวินัย' },
+        { minLv: 22, title: 'S-Rank Hunter • ราชันย์เงา (Shadow Monarch)' }
+      ];
+
+      const RANDOM_ITEMS = [
+        { name: 'น้ำยาฟื้นฟูความเหนื่อยล้า (Fatigue Potion)', rank: 'E' },
+        { name: 'ผ้าพันข้อมือแห่งความมุ่งมั่น (+STR)', rank: 'D' },
+        { name: 'เชือกกระโดดความเร็วแสง (+AGI)', rank: 'C' },
+        { name: 'กุญแจดันเจี้ยนลับ (Instant Dungeon Key)', rank: 'B' },
+        { name: 'พรแห่งราชาปีศาจ (Blessing of Kandiaru)', rank: 'S' }
+      ];
+
+      function getLocalDateString(dateObj) {
+        const d = dateObj || new Date();
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return year + '-' + month + '-' + day;
+      }
+
+      function getYesterdayDateString() {
+        const d = new Date();
+        d.setDate(d.getDate() - 1);
+        return getLocalDateString(d);
+      }
+
+      function createDefaultQuests() {
+        return [
+          { id: 'pushups', name: 'วิดพื้น (Push-ups)', current: 0, target: 100, unit: 'ครั้ง', stat: 'str', isDefault: true },
+          { id: 'situps', name: 'ซิตอัพ (Sit-ups)', current: 0, target: 100, unit: 'ครั้ง', stat: 'vit', isDefault: true },
+          { id: 'squats', name: 'สควอท (Squats)', current: 0, target: 100, unit: 'ครั้ง', stat: 'end', isDefault: true },
+          { id: 'jumprope', name: 'กระโดดเชือก (Jump Rope)', current: 0, target: 2000, unit: 'ครั้ง', stat: 'agi', isDefault: true }
+        ];
+      }
+
+      function createDefaultState() {
+        return {
+          playerName: 'ซอง จินอู (Player)',
+          level: 1,
+          exp: 0,
+          maxExp: 100,
+          statPoints: 0,
+          stats: { str: 10, agi: 10, vit: 10, end: 10 },
+          difficulty: 'S',
+          streak: 0,
+          totalCheckins: 0,
+          checkinDates: [],
+          lastCheckinDate: '',
+          totalCleared: 0,
+          lastActiveDate: getLocalDateString(),
+          rewardClaimedToday: false,
+          notifiedAllQuestsToday: false,
+          penaltyMode: false,
+          inventory: [],
+          reminderTime: '18:00',
+          reminderEnabled: true,
+          lastReminderFiredDate: '',
+          notifications: [],
+          unreadNotifications: 0,
+          quests: createDefaultQuests()
+        };
+      }
+
+      let state = createDefaultState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota or private mode issues
+        }
+      }
+
+      function loadAndHealState() {
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (let i = 0; i < LEGACY_KEYS.length; i++) {
+              const legacyRaw = localStorage.getItem(LEGACY_KEYS[i]);
+              if (legacyRaw) {
+                raw = legacyRaw;
+                break;
+              }
+            }
+          }
+
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              const def = createDefaultState();
+              state = Object.assign({}, def, parsed);
+
+              // Sanitize nested objects & arrays
+              state.stats = Object.assign({}, def.stats, (parsed.stats && typeof parsed.stats === 'object') ? parsed.stats : {});
+              state.checkinDates = Array.isArray(parsed.checkinDates) ? parsed.checkinDates : [];
+              state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+              state.notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+              state.level = Math.max(1, Number(state.level) || 1);
+              state.exp = Math.max(0, Number(state.exp) || 0);
+              state.maxExp = Math.max(100, Number(state.maxExp) || 100);
+              state.statPoints = Math.max(0, Number(state.statPoints) || 0);
+              state.streak = Math.max(0, Number(state.streak) || 0);
+              state.totalCheckins = Math.max(0, Number(state.totalCheckins) || 0);
+              state.totalCleared = Math.max(0, Number(state.totalCleared) || 0);
+              state.unreadNotifications = Math.max(0, Number(state.unreadNotifications) || 0);
+
+              if (!DIFFICULTY_PRESETS[state.difficulty]) {
+                state.difficulty = 'S';
+              }
+
+              // Heal & migrate quests (ensure Jump Rope is 2,000/day)
+              if (Array.isArray(parsed.quests) && parsed.quests.length > 0) {
+                state.quests = parsed.quests.map(function (q) {
+                  if (!q || typeof q !== 'object') return null;
+                  if (q.id === 'running' || q.id === 'jumprope') {
+                    return {
+                      id: 'jumprope',
+                      name: 'กระโดดเชือก (Jump Rope)',
+                      current: Math.max(0, Number(q.current) || 0),
+                      target: 2000,
+                      unit: 'ครั้ง',
+                      stat: 'agi',
+                      isDefault: true
+                    };
+                  }
+                  return {
+                    id: String(q.id || ('q_' + Math.random())),
+                    name: String(q.name || 'ท่าฝึกพิเศษ'),
+                    current: Math.max(0, Number(q.current) || 0),
+                    target: Math.max(1, Number(q.target) || 10),
+                    unit: String(q.unit || 'ครั้ง'),
+                    stat: ['str', 'agi', 'vit', 'end'].indexOf(q.stat) >= 0 ? q.stat : 'str',
+                    isDefault: Boolean(q.isDefault)
+                  };
+                }).filter(Boolean);
+              }
+
+              if (!state.quests || state.quests.length === 0) {
+                state.quests = createDefaultQuests();
+              }
+            }
+          }
+        } catch (e) {
+          // If corrupted JSON, reset cleanly to default
+          state = createDefaultState();
+        }
+
+        // Check Daily Rollover
+        const today = getLocalDateString();
+        if (state.lastActiveDate !== today) {
+          const yesterday = getYesterdayDateString();
+          if (state.lastCheckinDate && state.lastCheckinDate !== yesterday && state.lastCheckinDate !== today) {
+            state.streak = 0;
+          }
+          state.quests.forEach(function (q) {
+            q.current = 0;
+          });
+          state.rewardClaimedToday = false;
+          state.notifiedAllQuestsToday = false;
+          state.lastActiveDate = today;
+
+          pushSystemNotification(
+            'เริ่มต้นวันใหม่! ระบบได้รีเซ็ตเควสประจำวันเรียบร้อยแล้ว อย่าลืมกด "เช็กอินวันนี้" เพื่อรักษาสถิติต่อเนื่อง!',
+            { title: '[DAILY RESET]', showBanner: true, browserNotify: false, toast: false }
+          );
+        }
+
+        saveState();
+      }
+
+      // ==========================================
+      // 3. NOTIFICATION & TOAST SYSTEM (SAFE)
+      // ==========================================
+      function showSystemToast(message, type) {
+        const container = document.getElementById('systemToastContainer');
+        if (!container) return;
+
+        const toast = document.createElement('div');
+        const borderClass = type === 'penalty'
+          ? 'border-rose-500 bg-rose-950/95 text-rose-100 shadow-[0_0_15px_rgba(255,42,85,0.5)]'
+          : type === 'levelup'
+          ? 'border-amber-400 bg-slate-950/95 text-amber-200 shadow-[0_0_20px_rgba(251,191,36,0.5)]'
+          : 'border-cyan-400 bg-[#071326]/95 text-cyan-100 shadow-[0_0_15px_rgba(0,229,255,0.4)]';
+
+        toast.className = 'pointer-events-auto border rounded-lg p-3.5 text-xs sm:text-sm backdrop-blur-md transition-all duration-300 transform translate-y-2 opacity-0 ' + borderClass;
+        toast.innerHTML =
+          '<div class="flex items-start gap-2.5">' +
+            '<span class="font-tech font-bold text-[11px] px-1.5 py-0.5 rounded bg-white/10 shrink-0">SYSTEM</span>' +
+            '<div class="leading-snug">' + escapeHtml(message) + '</div>' +
+          '</div>';
+
+        container.appendChild(toast);
+        requestAnimationFrame(function () {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }, 3600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function pushSystemNotification(message, options) {
+        const opts = options || {};
+        const now = new Date();
+        const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+        const title = opts.title || '[SYSTEM MESSAGE]';
+
+        state.notifications.unshift({
+          id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: title,
+          message: message,
+          time: getLocalDateString(now) + ' ' + timeStr
+        });
+
+        if (state.notifications.length > 30) {
+          state.notifications = state.notifications.slice(0, 30);
+        }
+
+        state.unreadNotifications = (state.unreadNotifications || 0) + 1;
+        saveState();
+        renderNotifications();
+
+        if (opts.showBanner) {
+          const banner = document.getElementById('systemAlertBanner');
+          const bannerText = document.getElementById('systemAlertText');
+          const bannerTime = document.getElementById('systemAlertTime');
+          if (banner && bannerText && bannerTime) {
+            bannerText.textContent = message;
+            bannerTime.textContent = timeStr;
+            banner.classList.remove('hidden');
+          }
+        }
+
+        if (opts.toast !== false) {
+          showSystemToast(message, opts.type || 'info');
+        }
+
+        if (opts.browserNotify && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          try {
+            new Notification(title, { body: message });
+          } catch (e) {
+            // Ignore Notification constructor errors in restricted iframes
+          }
+        }
+      }
+
+      function updateBrowserNotifBadge() {
+        const badge = document.getElementById('browserNotifStatusBadge');
+        const btn = document.getElementById('enableBrowserNotifBtn');
+        if (!badge || !btn) return;
+
+        if (typeof Notification === 'undefined') {
+          badge.textContent = 'UNSUPPORTED';
+          badge.className = 'text-[10px] font-tech px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+          btn.disabled = true;
+          btn.textContent = 'เบราว์เซอร์ไม่รองรับ Push';
+          return;
+        }
+
+        const perm = Notification.permission;
+        if (perm === 'granted') {
+          badge.textContent = 'ENABLED';
+          badge.className = 'text-[10px] font-tech px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          btn.textContent = '✓ เปิดใช้งานแล้ว';
+        } else if (perm === 'denied') {
+          badge.textContent = 'BLOCKED';
+          badge.className = 'text-[10px] font-tech px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          btn.textContent = 'ถูกบล็อกในการตั้งค่า';
+        } else {
+          badge.textContent = 'DEFAULT';
+          badge.className = 'text-[10px] font-tech px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          btn.textContent = 'เปิดการแจ้งเตือนเบราว์เซอร์';
+        }
+      }
+
+      // ==========================================
+      // 4. RENDERING FUNCTIONS
+      // ==========================================
+      function renderAll() {
+        renderThemeAndHeader();
+        renderPlayerStatus();
+        renderCheckInStrip();
+        renderQuests();
+        renderNotifications();
+      }
+
+      function renderThemeAndHeader() {
+        const body = document.body;
+        const penaltyBanner = document.getElementById('penaltyBanner');
+        const penaltyBtnText = document.getElementById('penaltyBtnText');
+
+        if (state.penaltyMode) {
+          body.classList.add('penalty-mode');
+          if (penaltyBanner) penaltyBanner.classList.remove('hidden');
+          if (penaltyBtnText) penaltyBtnText.textContent = 'ออกจากโหมดจำลอง';
+        } else {
+          body.classList.remove('penalty-mode');
+          if (penaltyBanner) penaltyBanner.classList.add('hidden');
+          if (penaltyBtnText) penaltyBtnText.textContent = 'จำลอง Penalty Zone';
+        }
+
+        const streakEl = document.getElementById('streakDisplay');
+        if (streakEl) streakEl.textContent = String(state.streak);
+      }
+
+      function renderPlayerStatus() {
+        const nameDisplay = document.getElementById('playerNameDisplay');
+        if (nameDisplay) nameDisplay.textContent = state.playerName;
+
+        const levelDisplay = document.getElementById('playerLevelDisplay');
+        if (levelDisplay) levelDisplay.textContent = String(state.level);
+
+        // Find rank title
+        let currentTitle = RANK_TITLES[0].title;
+        for (let i = 0; i < RANK_TITLES.length; i++) {
+          if (state.level >= RANK_TITLES[i].minLv) {
+            currentTitle = RANK_TITLES[i].title;
+          }
+        }
+        const titleDisplay = document.getElementById('playerTitleDisplay');
+        if (titleDisplay) titleDisplay.textContent = currentTitle;
+
+        const curExpEl = document.getElementById('currentExpDisplay');
+        const maxExpEl = document.getElementById('maxExpDisplay');
+        const expBar = document.getElementById('expBarFill');
+        if (curExpEl) curExpEl.textContent = String(state.exp);
+        if (maxExpEl) maxExpEl.textContent = String(state.maxExp);
+        if (expBar) {
+          const pct = Math.min(100, Math.round((state.exp / state.maxExp) * 100));
+          expBar.style.width = pct + '%';
+        }
+
+        // Stat points & attributes
+        const spBanner = document.getElementById('statPointsBanner');
+        const spDisplay = document.getElementById('availablePointsDisplay');
+        if (spBanner && spDisplay) {
+          if (state.statPoints > 0) {
+            spBanner.classList.remove('hidden');
+            spDisplay.textContent = String(state.statPoints);
+          } else {
+            spBanner.classList.add('hidden');
+          }
+        }
+
+        ['str', 'agi', 'vit', 'end'].forEach(function (key) {
+          const valEl = document.getElementById('stat-' + key);
+          const btnEl = document.getElementById('btn-up-' + key);
+          if (valEl) valEl.textContent = String(state.stats[key] || 10);
+          if (btnEl) {
+            if (state.statPoints > 0) {
+              btnEl.classList.remove('hidden');
+            } else {
+              btnEl.classList.add('hidden');
+            }
+          }
+        });
+
+        // Inventory & cleared count
+        const clearedEl = document.getElementById('totalQuestsCleared');
+        if (clearedEl) clearedEl.textContent = 'เคลียร์แล้ว: ' + state.totalCleared + ' ครั้ง';
+
+        const invList = document.getElementById('inventoryList');
+        if (invList) {
+          if (state.inventory.length === 0) {
+            invList.innerHTML = '<span class="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-slate-400">ยังไม่มีไอเทมในกระเป๋า</span>';
+          } else {
+            invList.innerHTML = state.inventory.slice(0, 6).map(function (item) {
+              return '<span class="px-2.5 py-1 rounded bg-cyan-500/10 border border-cyan-400/40 text-cyan-200">' +
+                '<strong class="font-tech text-cyan-400">[' + escapeHtml(item.rank) + ']</strong> ' + escapeHtml(item.name) +
+              '</span>';
+            }).join('');
+          }
+        }
+      }
+
+      function renderCheckInStrip() {
+        const totalEl = document.getElementById('totalCheckinsDisplay');
+        const milestoneEl = document.getElementById('streakMilestoneLabel');
+        const checkInBtn = document.getElementById('checkInBtn');
+        const checkInBtnText = document.getElementById('checkInBtnText');
+        const stripEl = document.getElementById('weeklyCheckinStrip');
+
+        if (totalEl) totalEl.textContent = String(state.totalCheckins);
+        if (milestoneEl) {
+          if (state.streak >= 30) milestoneEl.textContent = 'วินัยระดับ S-Rank 🔥';
+          else if (state.streak >= 7) milestoneEl.textContent = 'ฮันเตอร์ผู้มีวินัย ⚡';
+          else if (state.streak >= 3) milestoneEl.textContent = 'กำลังสร้างนิสัย ✨';
+          else milestoneEl.textContent = 'สตรีคเริ่มต้น';
+        }
+
+        const today = getLocalDateString();
+        const checkedToday = state.lastCheckinDate === today;
+
+        if (checkInBtn && checkInBtnText) {
+          if (checkedToday) {
+            checkInBtn.disabled = true;
+            checkInBtnText.textContent = '✓ เช็กอินแล้ว';
+          } else {
+            checkInBtn.disabled = false;
+            checkInBtnText.textContent = 'เช็กอินวันนี้ (+25 EXP)';
+          }
+        }
+
+        if (stripEl) {
+          const dayNames = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+          let html = '';
+          for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const dateStr = getLocalDateString(d);
+            const isChecked = state.checkinDates.indexOf(dateStr) >= 0;
+            const isToday = dateStr === today;
+
+            let boxClass = 'border-white/10 bg-black/30 text-slate-500';
+            if (isChecked) {
+              boxClass = 'border-cyan-400 bg-cyan-500/20 text-cyan-200 shadow-[0_0_8px_rgba(0,229,255,0.3)]';
+            } else if (isToday) {
+              boxClass = 'border-amber-400/70 bg-amber-500/10 text-amber-200';
+            }
+
+            html +=
+              '<div class="rounded-lg border p-1.5 text-center transition ' + boxClass + '">' +
+                '<div class="text-[10px]">' + dayNames[d.getDay()] + '</div>' +
+                '<div class="font-tech font-bold text-xs my-0.5">' + d.getDate() + '</div>' +
+                '<div class="text-[10px]">' + (isChecked ? '✔' : (isToday ? '•' : '-')) + '</div>' +
+              '</div>';
+          }
+          stripEl.innerHTML = html;
+        }
+      }
+
+      function renderQuests() {
+        // Difficulty buttons
+        ['E', 'C', 'S'].forEach(function (rank) {
+          const btn = document.getElementById('diff-' + rank);
+          if (!btn) return;
+          if (state.difficulty === rank) {
+            btn.className = 'diff-btn px-2.5 py-1 rounded text-xs font-tech font-bold bg-cyan-400 text-slate-950 shadow-[0_0_10px_#00e5ff] cursor-pointer';
+          } else {
+            btn.className = 'diff-btn px-2.5 py-1 rounded text-xs font-tech font-bold text-slate-400 hover:text-white cursor-pointer';
+          }
+        });
+
+        const container = document.getElementById('questListContainer');
+        if (!container) return;
+
+        let completedCount = 0;
+        let html = '';
+
+        state.quests.forEach(function (q) {
+          const isDone = q.current >= q.target;
+          if (isDone) completedCount++;
+          const percent = Math.min(100, Math.round((q.current / q.target) * 100));
+          const isJumpRope = q.id === 'jumprope' || q.target >= 1000;
+          const quickSteps = isJumpRope ? [50, 100, 250, 500] : [1, 5, 10, 25];
+
+          html +=
+            '<div class="p-4 rounded-lg border transition ' + (isDone ? 'border-cyan-400/80 bg-cyan-950/30' : 'border-white/10 bg-black/35 hover:border-cyan-500/40') + '">' +
+              '<div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">' +
+                '<div class="flex items-center gap-2.5">' +
+                  '<button type="button" data-action="toggle" data-id="' + escapeHtml(q.id) + '" class="quest-action-btn w-6 h-6 rounded border flex items-center justify-center transition cursor-pointer ' + (isDone ? 'bg-cyan-400 border-cyan-300 text-slate-950 font-bold' : 'border-cyan-500/50 bg-slate-900 text-transparent hover:border-cyan-300') + '" title="ติ๊กสำเร็จทันที">' +
+                    '✓' +
+                  '</button>' +
+                  '<div>' +
+                    '<div class="font-semibold text-sm sm:text-base ' + (isDone ? 'text-cyan-300 line-through decoration-cyan-400/60' : 'text-white') + '">' +
+                      escapeHtml(q.name) +
+                    '</div>' +
+                    '<div class="text-[11px] text-slate-400">โบนัสสถานะ: <span class="font-tech text-cyan-400 uppercase">+' + escapeHtml(q.stat) + '</span></div>' +
+                  '</div>' +
+                '</div>' +
+
+                '<div class="flex items-center gap-2">' +
+                  '<div class="font-tech font-bold text-base sm:text-lg ' + (isDone ? 'system-glow-text' : 'text-slate-200') + '">' +
+                    '[' + Number(q.current).toLocaleString() + ' / ' + Number(q.target).toLocaleString() + ' ' + escapeHtml(q.unit) + ']' +
+                  '</div>' +
+                  (!q.isDefault
+                    ? '<button type="button" data-action="delete" data-id="' + escapeHtml(q.id) + '" class="quest-action-btn text-slate-500 hover:text-rose-400 px-1.5 py-0.5 text-xs cursor-pointer" title="ลบรายการนี้">🗑</button>'
+                    : '') +
+                '</div>' +
+              '</div>' +
+
+              '<div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden mb-3 border border-white/5">' +
+                '<div class="h-full transition-all duration-300 ' + (isDone ? 'bg-cyan-400 shadow-[0_0_8px_#00e5ff]' : 'bg-blue-500') + '" style="width: ' + percent + '%"></div>' +
+              '</div>' +
+
+              '<div class="flex flex-wrap items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  quickSteps.map(function (step) {
+                    return '<button type="button" data-action="add" data-id="' + escapeHtml(q.id) + '" data-step="' + step + '" class="quest-action-btn system-btn px-2.5 py-1 rounded text-xs font-tech font-semibold">+' + step + '</button>';
+                  }).join('') +
+                  '<button type="button" data-action="add" data-id="' + escapeHtml(q.id) + '" data-step="-' + quickSteps[0] + '" class="quest-action-btn px-2 py-1 rounded border border-slate-700 hover:border-slate-500 text-slate-400 text-xs font-tech cursor-pointer">-' + quickSteps[0] + '</button>' +
+                '</div>' +
+                '<span class="text-[11px] font-tech text-slate-400">' + percent + '%</span>' +
+              '</div>' +
+            '</div>';
+        });
+
+        container.innerHTML = html;
+
+        // Overall status & claim box
+        const allDone = state.quests.length > 0 && completedCount === state.quests.length;
+        const statusLabel = document.getElementById('overallQuestStatus');
+        const completeBox = document.getElementById('questCompleteBox');
+        const claimBtn = document.getElementById('claimRewardBtn');
+
+        if (allDone) {
+          if (statusLabel) {
+            statusLabel.textContent = 'สำเร็จครบทุกเป้าหมาย (COMPLETED)';
+            statusLabel.className = 'text-xs font-bold system-glow-text';
+          }
+          if (completeBox) completeBox.classList.remove('hidden');
+
+          if (!state.notifiedAllQuestsToday) {
+            state.notifiedAllQuestsToday = true;
+            saveState();
+            pushSystemNotification(
+              'QUEST COMPLETED! คุณทำเป้าหมายออกกำลังกายครบทุกข้อแล้ว กดรับรางวัลจากระบบได้เลย!',
+              { title: '[QUEST COMPLETE]', type: 'levelup', showBanner: true, browserNotify: true, toast: false }
+            );
+          }
+
+          if (claimBtn) {
+            if (state.rewardClaimedToday) {
+              claimBtn.disabled = true;
+              claimBtn.className = 'px-6 py-2.5 rounded-lg bg-slate-800 border border-cyan-500/40 text-cyan-300 font-semibold text-sm mx-auto flex items-center gap-2 cursor-default';
+              claimBtn.textContent = '✓ รับรางวัลประจำวันนี้เรียบร้อยแล้ว';
+            } else {
+              claimBtn.disabled = false;
+              claimBtn.className = 'px-6 py-3 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-bold text-sm sm:text-base tracking-wide shadow-[0_0_20px_#00e5ff] transition transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2 mx-auto cursor-pointer';
+              claimBtn.textContent = '🎁 รับรางวัลจากระบบ (CLAIM REWARDS)';
+            }
+          }
+        } else {
+          if (statusLabel) {
+            statusLabel.textContent = 'สำเร็จแล้ว ' + completedCount + '/' + state.quests.length + ' รายการ';
+            statusLabel.className = 'text-xs font-semibold text-amber-400';
+          }
+          if (completeBox) completeBox.classList.add('hidden');
+        }
+      }
+
+      function renderNotifications() {
+        const badge = document.getElementById('unreadNotifBadge');
+        if (badge) {
+          if (state.unreadNotifications > 0) {
+            badge.textContent = String(state.unreadNotifications > 9 ? '9+' : state.unreadNotifications);
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        const timeInput = document.getElementById('dailyReminderTimeInput');
+        const enabledInput = document.getElementById('dailyReminderEnabledInput');
+        if (timeInput) timeInput.value = state.reminderTime || '18:00';
+        if (enabledInput) enabledInput.checked = Boolean(state.reminderEnabled);
+
+        const listEl = document.getElementById('notificationHistoryList');
+        if (listEl) {
+          if (state.notifications.length === 0) {
+            listEl.innerHTML = '<div class="text-xs text-slate-500 text-center py-6 border border-white/5 rounded-lg">ยังไม่มีประวัติการแจ้งเตือน</div>';
+          } else {
+            listEl.innerHTML = state.notifications.map(function (n) {
+              return '<div class="p-2.5 rounded-lg bg-black/40 border border-cyan-500/20 text-xs">' +
+                '<div class="flex justify-between items-center mb-1">' +
+                  '<span class="font-tech font-bold text-cyan-400 text-[10px]">' + escapeHtml(n.title) + '</span>' +
+                  '<span class="font-tech text-slate-500 text-[10px]">' + escapeHtml(n.time) + '</span>' +
+                '</div>' +
+                '<div class="text-slate-200 leading-relaxed">' + escapeHtml(n.message) + '</div>' +
+              '</div>';
+            }).join('');
+          }
+        }
+
+        updateBrowserNotifBadge();
+      }
+
+      // ==========================================
+      // 5. CORE GAMEPLAY ACTIONS
+      // ==========================================
+      function gainExp(amount) {
+        state.exp += amount;
+        let leveledUp = false;
+        while (state.exp >= state.maxExp) {
+          state.exp -= state.maxExp;
+          state.level += 1;
+          state.maxExp = Math.round(state.maxExp * 1.25);
+          state.statPoints += 3;
+          leveledUp = true;
+        }
+        if (leveledUp) {
+          playSystemSound('complete');
+          pushSystemNotification(
+            'LEVEL UP! คุณเลื่อนระดับเป็น Level ' + state.level + ' และได้รับ +3 Status Points!',
+            { title: '[LEVEL UP]', type: 'levelup', showBanner: true, browserNotify: true, toast: true }
+          );
+        }
+      }
+
+      function addQuestProgress(id, amount) {
+        const quest = state.quests.find(function (q) { return q.id === id; });
+        if (!quest) return;
+
+        const wasDone = quest.current >= quest.target;
+        quest.current = Math.max(0, Math.round((quest.current + amount) * 10) / 10);
+        const nowDone = quest.current >= quest.target;
+
+        if (!wasDone && nowDone) {
+          playSystemSound('complete');
+          showSystemToast('บรรลุเป้าหมาย: ' + quest.name + '!', 'success');
+        } else {
+          playSystemSound('click');
+        }
+
+        saveState();
+        renderQuests();
+      }
+
+      function toggleQuestComplete(id) {
+        const quest = state.quests.find(function (q) { return q.id === id; });
+        if (!quest) return;
+
+        if (quest.current >= quest.target) {
+          quest.current = 0;
+          playSystemSound('click');
+        } else {
+          quest.current = quest.target;
+          playSystemSound('complete');
+          showSystemToast('บรรลุเป้าหมาย: ' + quest.name + '!', 'success');
+        }
+
+        saveState();
+        renderQuests();
+      }
+
+      function deleteQuest(id) {
+        playSystemSound('click');
+        state.quests = state.quests.filter(function (q) { return q.id !== id; });
+        saveState();
+        renderQuests();
+        showSystemToast('ลบรายการฝึกซ้อมแล้ว', 'info');
+      }
+
+      function setDifficulty(rank) {
+        if (!DIFFICULTY_PRESETS[rank]) return;
+        playSystemSound('click');
+        state.difficulty = rank;
+        const preset = DIFFICULTY_PRESETS[rank];
+
+        state.quests.forEach(function (q) {
+          if (q.id === 'pushups') q.target = preset.pushups;
+          if (q.id === 'situps') q.target = preset.situps;
+          if (q.id === 'squats') q.target = preset.squats;
+          if (q.id === 'jumprope') q.target = preset.jumprope;
+        });
+
+        saveState();
+        renderQuests();
+        showSystemToast('ปรับระดับความยากเป็น ' + rank + '-Rank (กระโดดเชือก 2,000 ครั้ง/วัน)', 'info');
+      }
+
+      function performDailyCheckIn() {
+        const today = getLocalDateString();
+        if (state.lastCheckinDate === today) {
+          showSystemToast('คุณได้เช็กอินของวันนี้ไปแล้ว!', 'info');
+          return;
+        }
+
+        const yesterday = getYesterdayDateString();
+        if (state.lastCheckinDate === yesterday) {
+          state.streak += 1;
+        } else {
+          state.streak = 1;
+        }
+
+        state.lastCheckinDate = today;
+        state.totalCheckins += 1;
+        if (state.checkinDates.indexOf(today) === -1) {
+          state.checkinDates.push(today);
+        }
+
+        const bonusExp = 25 + Math.min(50, state.streak * 5);
+        playSystemSound('complete');
+        gainExp(bonusExp);
+
+        pushSystemNotification(
+          'เช็กอินรายวันสำเร็จ! สตรีคต่อเนื่อง ' + state.streak + ' วัน (ได้รับโบนัส +' + bonusExp + ' EXP)',
+          { title: '[DAILY CHECK-IN]', showBanner: false, browserNotify: false, toast: true }
+        );
+
+        saveState();
+        renderAll();
+      }
+
+      function selectBonusReward(choice) {
+        if (state.rewardClaimedToday) return;
+
+        const preset = DIFFICULTY_PRESETS[state.difficulty] || DIFFICULTY_PRESETS.S;
+        state.rewardClaimedToday = true;
+        state.totalCleared += 1;
+        state.statPoints += 3;
+
+        // Grant stat bonus from completed quests
+        state.quests.forEach(function (q) {
+          if (state.stats[q.stat] !== undefined) {
+            state.stats[q.stat] += 1;
+          }
+        });
+
+        if (choice === 'recovery') {
+          state.stats.vit += 1;
+          showSystemToast('เลือกรับ: ฟื้นฟูความเหนื่อยล้าเต็มร้อย (VIT +1)', 'success');
+        } else if (choice === 'stats') {
+          state.statPoints += 2;
+          showSystemToast('เลือกรับ: แต้มสถานะพิเศษเพิ่ม +2 แต้ม!', 'success');
+        } else if (choice === 'box') {
+          const item = RANDOM_ITEMS[Math.floor(Math.random() * RANDOM_ITEMS.length)];
+          state.inventory.unshift(item);
+          showSystemToast('เปิดกล่องสุ่มได้รับ: [' + item.rank + '-Rank] ' + item.name, 'levelup');
+        }
+
+        gainExp(preset.exp);
+        playSystemSound('complete');
+
+        const modal = document.getElementById('rewardModal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+
+        saveState();
+        renderAll();
+      }
+
+      // ==========================================
+      // 6. COUNTDOWN TIMER & SCHEDULED REMINDER
+      // ==========================================
+      function updateCountdownAndReminder() {
+        const now = new Date();
+        const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+        const diff = Math.max(0, midnight - now);
+
+        const hours = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+        const minutes = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+        const seconds = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+
+        const timerEl = document.getElementById('countdownTimer');
+        if (timerEl) {
+          timerEl.textContent = hours + ':' + minutes + ':' + seconds;
+        }
+
+        // Check Daily Scheduled Reminder
+        if (state.reminderEnabled && state.reminderTime) {
+          const currentHHMM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          const today = getLocalDateString(now);
+          if (currentHHMM === state.reminderTime && state.lastReminderFiredDate !== today) {
+            state.lastReminderFiredDate = today;
+            saveState();
+            playSystemSound('complete');
+            pushSystemNotification(
+              'ถึงเวลาฝึกซ้อมประจำวันแล้ว! อย่าปล่อยให้เควสค้างคา มิฉะนั้นคุณอาจถูกส่งไปยัง Penalty Zone!',
+              { title: '[DAILY QUEST REMINDER]', showBanner: true, browserNotify: true, toast: true }
+            );
+          }
+        }
+      }
+
+      // ==========================================
+      // 7. EVENT LISTENERS BINDING (SAFE & CLEAN)
+      // ==========================================
+      function bindEvents() {
+        // Sound toggle
+        const soundBtn = document.getElementById('soundToggleBtn');
+        if (soundBtn) {
+          soundBtn.addEventListener('click', function () {
+            soundEnabled = !soundEnabled;
+            const onIcon = document.getElementById('soundIconOn');
+            const offIcon = document.getElementById('soundIconOff');
+            if (onIcon && offIcon) {
+              onIcon.classList.toggle('hidden', !soundEnabled);
+              offIcon.classList.toggle('hidden', soundEnabled);
+            }
+            if (soundEnabled) playSystemSound('click');
+            showSystemToast(soundEnabled ? 'เปิดเอฟเฟกต์เสียงระบบแล้ว' : 'ปิดเสียงระบบแล้ว', 'info');
+          });
+        }
+
+        // Penalty toggle
+        const penaltyBtn = document.getElementById('penaltyToggleBtn');
+        if (penaltyBtn) {
+          penaltyBtn.addEventListener('click', function () {
+            state.penaltyMode = !state.penaltyMode;
+            playSystemSound(state.penaltyMode ? 'penalty' : 'click');
+            saveState();
+            renderThemeAndHeader();
+            showSystemToast(
+              state.penaltyMode ? 'เข้าสู่โหมดจำลอง PENALTY ZONE!' : 'ออกจากพื้นที่ลงโทษแล้ว',
+              state.penaltyMode ? 'penalty' : 'info'
+            );
+          });
+        }
+
+        // Complete penalty survival
+        const completePenaltyBtn = document.getElementById('completePenaltyBtn');
+        if (completePenaltyBtn) {
+          completePenaltyBtn.addEventListener('click', function () {
+            state.penaltyMode = false;
+            playSystemSound('complete');
+            saveState();
+            renderThemeAndHeader();
+            showSystemToast('เอาตัวรอดจาก Penalty Zone สำเร็จ! ระบบกลับสู่สภาวะปกติ', 'success');
+          });
+        }
+
+        // Dismiss banner
+        const dismissBannerBtn = document.getElementById('dismissAlertBannerBtn');
+        if (dismissBannerBtn) {
+          dismissBannerBtn.addEventListener('click', function () {
+            const banner = document.getElementById('systemAlertBanner');
+            if (banner) banner.classList.add('hidden');
+          });
+        }
+
+        // Edit / Save player name
+        const editNameBtn = document.getElementById('editNameBtn');
+        const saveNameBtn = document.getElementById('saveNameBtn');
+        const nameInput = document.getElementById('playerNameInput');
+        if (editNameBtn && nameInput) {
+          editNameBtn.addEventListener('click', function () {
+            const box = document.getElementById('playerNameEditBox');
+            if (box) box.classList.remove('hidden');
+            nameInput.value = state.playerName;
+            nameInput.focus();
+          });
+        }
+        if (saveNameBtn && nameInput) {
+          saveNameBtn.addEventListener('click', function () {
+            const val = nameInput.value.trim();
+            if (val) {
+              state.playerName = val;
+              saveState();
+              renderPlayerStatus();
+              showSystemToast('อัปเดตชื่อผู้เล่นเป็น "' + val + '" แล้ว', 'success');
+            }
+            const box = document.getElementById('playerNameEditBox');
+            if (box) box.classList.add('hidden');
+          });
+        }
+
+        // Stat upgrade buttons (Delegation)
+        document.querySelectorAll('.stat-upgrade-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const statKey = btn.getAttribute('data-stat');
+            if (state.statPoints > 0 && statKey && state.stats[statKey] !== undefined) {
+              state.statPoints -= 1;
+              state.stats[statKey] += 1;
+              playSystemSound('click');
+              saveState();
+              renderPlayerStatus();
+            }
+          });
+        });
+
+        // Daily check-in button
+        const checkInBtn = document.getElementById('checkInBtn');
+        if (checkInBtn) {
+          checkInBtn.addEventListener('click', performDailyCheckIn);
+        }
+
+        // Difficulty buttons
+        document.querySelectorAll('.diff-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const rank = btn.getAttribute('data-rank');
+            if (rank) setDifficulty(rank);
+          });
+        });
+
+        // Quest list delegation (+step, -step, toggle, delete)
+        const questContainer = document.getElementById('questListContainer');
+        if (questContainer) {
+          questContainer.addEventListener('click', function (e) {
+            const targetBtn = e.target.closest('.quest-action-btn');
+            if (!targetBtn) return;
+            const action = targetBtn.getAttribute('data-action');
+            const id = targetBtn.getAttribute('data-id');
+            if (!id) return;
+
+            if (action === 'add') {
+              const step = Number(targetBtn.getAttribute('data-step')) || 0;
+              addQuestProgress(id, step);
+            } else if (action === 'toggle') {
+              toggleQuestComplete(id);
+            } else if (action === 'delete') {
+              deleteQuest(id);
+            }
+          });
+        }
+
+        // Reset Today's Progress
+        const resetDailyBtn = document.getElementById('resetDailyBtn');
+        if (resetDailyBtn) {
+          resetDailyBtn.addEventListener('click', function () {
+            playSystemSound('click');
+            state.quests.forEach(function (q) { q.current = 0; });
+            state.rewardClaimedToday = false;
+            state.notifiedAllQuestsToday = false;
+            saveState();
+            renderQuests();
+            showSystemToast('รีเซ็ตความคืบหน้าเควสของวันนี้แล้ว', 'info');
+          });
+        }
+
+        // Claim Reward Modal Open
+        const claimRewardBtn = document.getElementById('claimRewardBtn');
+        if (claimRewardBtn) {
+          claimRewardBtn.addEventListener('click', function () {
+            if (state.rewardClaimedToday) return;
+            playSystemSound('complete');
+            const preset = DIFFICULTY_PRESETS[state.difficulty] || DIFFICULTY_PRESETS.S;
+            const expText = document.getElementById('rewardExpText');
+            if (expText) expText.textContent = '+' + preset.exp + ' EXP';
+            const modal = document.getElementById('rewardModal');
+            if (modal) {
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+          });
+        }
+
+        // Bonus Reward Choices
+        document.querySelectorAll('.bonus-choice-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const choice = btn.getAttribute('data-bonus');
+            if (choice) selectBonusReward(choice);
+          });
+        });
+
+        // Add Custom Quest Modal
+        const openAddQuestBtn = document.getElementById('openAddQuestBtn');
+        const closeAddQuestBtn = document.getElementById('closeAddQuestBtn');
+        const cancelAddQuestBtn = document.getElementById('cancelAddQuestBtn');
+        const saveCustomQuestBtn = document.getElementById('saveCustomQuestBtn');
+        const addQuestModal = document.getElementById('addQuestModal');
+
+        function closeCustomModal() {
+          if (addQuestModal) {
+            addQuestModal.classList.add('hidden');
+            addQuestModal.classList.remove('flex');
+          }
+        }
+
+        if (openAddQuestBtn && addQuestModal) {
+          openAddQuestBtn.addEventListener('click', function () {
+            playSystemSound('click');
+            addQuestModal.classList.remove('hidden');
+            addQuestModal.classList.add('flex');
+          });
+        }
+        if (closeAddQuestBtn) closeAddQuestBtn.addEventListener('click', closeCustomModal);
+        if (cancelAddQuestBtn) cancelAddQuestBtn.addEventListener('click', closeCustomModal);
+
+        if (saveCustomQuestBtn) {
+          saveCustomQuestBtn.addEventListener('click', function () {
+            const nameEl = document.getElementById('customQuestName');
+            const targetEl = document.getElementById('customQuestTarget');
+            const unitEl = document.getElementById('customQuestUnit');
+            const statEl = document.getElementById('customQuestStat');
+
+            const name = nameEl ? nameEl.value.trim() : '';
+            const target = targetEl ? Math.max(1, Number(targetEl.value) || 10) : 10;
+            const unit = unitEl ? (unitEl.value.trim() || 'ครั้ง') : 'ครั้ง';
+            const stat = statEl ? statEl.value : 'str';
+
+            if (!name) {
+              showSystemToast('กรุณาระบุชื่อท่าออกกำลังกายก่อนเพิ่มเควส', 'penalty');
+              return;
+            }
+
+            state.quests.push({
+              id: 'custom_' + Date.now(),
+              name: name,
+              current: 0,
+              target: target,
+              unit: unit,
+              stat: stat,
+              isDefault: false
+            });
+
+            if (nameEl) nameEl.value = '';
+            playSystemSound('complete');
+            saveState();
+            renderQuests();
+            closeCustomModal();
+            showSystemToast('เพิ่มเควสใหม่ "' + name + '" สำเร็จ!', 'success');
+          });
+        }
+
+        // Notification Drawer Toggle
+        const notifCenterBtn = document.getElementById('notifCenterBtn');
+        const closeNotifDrawerBtn = document.getElementById('closeNotifDrawerBtn');
+        const notifDrawer = document.getElementById('notificationDrawer');
+
+        if (notifCenterBtn && notifDrawer) {
+          notifCenterBtn.addEventListener('click', function () {
+            playSystemSound('click');
+            notifDrawer.classList.remove('hidden');
+            notifDrawer.classList.add('flex');
+            state.unreadNotifications = 0;
+            saveState();
+            renderNotifications();
+          });
+        }
+        if (closeNotifDrawerBtn && notifDrawer) {
+          closeNotifDrawerBtn.addEventListener('click', function () {
+            notifDrawer.classList.add('hidden');
+            notifDrawer.classList.remove('flex');
+          });
+        }
+
+        // Browser Notification Permission & Test
+        const enableBrowserNotifBtn = document.getElementById('enableBrowserNotifBtn');
+        if (enableBrowserNotifBtn) {
+          enableBrowserNotifBtn.addEventListener('click', function () {
+            if (typeof Notification === 'undefined') return;
+            Notification.requestPermission().then(function () {
+              updateBrowserNotifBadge();
+              if (Notification.permission === 'granted') {
+                showSystemToast('เปิดใช้งานการแจ้งเตือนผ่านเบราว์เซอร์แล้ว!', 'success');
+              }
+            }).catch(function () {});
+          });
+        }
+
+        const testNotifBtn = document.getElementById('testNotifBtn');
+        if (testNotifBtn) {
+          testNotifBtn.addEventListener('click', function () {
+            playSystemSound('complete');
+            pushSystemNotification(
+              'ทดสอบระบบแจ้งเตือนสำเร็จ! เควสกระโดดเชือก 2,000 ครั้งกำลังรอคุณอยู่',
+              { title: '[TEST ALERT]', showBanner: true, browserNotify: true, toast: true }
+            );
+          });
+        }
+
+        // Reminder Settings Save
+        const reminderTimeInput = document.getElementById('dailyReminderTimeInput');
+        const reminderEnabledInput = document.getElementById('dailyReminderEnabledInput');
+        if (reminderTimeInput) {
+          reminderTimeInput.addEventListener('change', function () {
+            state.reminderTime = reminderTimeInput.value || '18:00';
+            saveState();
+            showSystemToast('ตั้งเวลาแจ้งเตือนประจำวันเป็น ' + state.reminderTime + ' น. แล้ว', 'info');
+          });
+        }
+        if (reminderEnabledInput) {
+          reminderEnabledInput.addEventListener('change', function () {
+            state.reminderEnabled = reminderEnabledInput.checked;
+            saveState();
+            showSystemToast(state.reminderEnabled ? 'เปิดการแจ้งเตือนประจำวันแล้ว' : 'ปิดการแจ้งเตือนประจำวันแล้ว', 'info');
+          });
+        }
+
+        // Clear Notification History
+        const clearNotifBtn = document.getElementById('clearNotifHistoryBtn');
+        if (clearNotifBtn) {
+          clearNotifBtn.addEventListener('click', function () {
+            state.notifications = [];
+            state.unreadNotifications = 0;
+            saveState();
+            renderNotifications();
+          });
+        }
+
+        // Hard Reset Modal
+        const hardResetBtn = document.getElementById('hardResetBtn');
+        const confirmResetModal = document.getElementById('confirmResetModal');
+        const cancelHardResetBtn = document.getElementById('cancelHardResetBtn');
+        const confirmHardResetBtn = document.getElementById('confirmHardResetBtn');
+
+        if (hardResetBtn && confirmResetModal) {
+          hardResetBtn.addEventListener('click', function () {
+            confirmResetModal.classList.remove('hidden');
+            confirmResetModal.classList.add('flex');
+          });
+        }
+        if (cancelHardResetBtn && confirmResetModal) {
+          cancelHardResetBtn.addEventListener('click', function () {
+            confirmResetModal.classList.add('hidden');
+            confirmResetModal.classList.remove('flex');
+          });
+        }
+        if (confirmHardResetBtn && confirmResetModal) {
+          confirmHardResetBtn.addEventListener('click', function () {
+            try {
+              localStorage.removeItem(STORAGE_KEY);
+              LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+            } catch (e) {}
+            state = createDefaultState();
+            saveState();
+            renderAll();
+            confirmResetModal.classList.add('hidden');
+            confirmResetModal.classList.remove('flex');
+            showSystemToast('รีเซ็ตข้อมูลทั้งหมดกลับสู่ค่าเริ่มต้นแล้ว!', 'success');
+          });
+        }
+      }
+
+      // ==========================================
+      // 8. INITIALIZE ON DOM READY
+      // ==========================================
+      document.addEventListener('DOMContentLoaded', function () {
+        loadAndHealState();
+        bindEvents();
+        renderAll();
+        updateCountdownAndReminder();
+        setInterval(updateCountdownAndReminder, 1000);
+      });
+    })();
+  </script>
+</body>
+</html>
