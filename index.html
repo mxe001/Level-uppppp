@@ -110,14 +110,26 @@
       transition: transform 0.1s;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-sm {
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-size: 12px;
       width: auto;
+    }
+
+    .btn-minus {
+      background: rgba(255, 59, 92, 0.14);
+      border-color: rgba(255, 59, 92, 0.7);
+      color: #ff758f;
+      box-shadow: none;
     }
 
     .btn-gold {
@@ -216,6 +228,7 @@
       align-items: center;
       padding: 12px 0;
       border-bottom: 1px solid rgba(0, 210, 255, 0.15);
+      gap: 8px;
     }
 
     .quest-item:last-child {
@@ -224,36 +237,38 @@
 
     .quest-info {
       flex: 1;
+      min-width: 0;
     }
 
     .quest-name {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
     }
 
     .quest-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-dim);
       margin-top: 2px;
     }
 
     .quest-done .quest-name {
       color: var(--success);
-      text-decoration: line-through;
     }
 
     .quest-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .count-box {
-      font-size: 13px;
-      min-width: 72px;
+      font-size: 12px;
+      min-width: 66px;
       text-align: right;
       color: var(--border-glow);
       font-weight: bold;
+      margin-right: 2px;
     }
 
     /* Stats Grid */
@@ -482,7 +497,6 @@
 </div>
 
 <script>
-  // รายการเควสประจำวัน (ปรับให้เหมาะกับอุปกรณ์ที่บ้านและกระโดดเชือก 2,000 ครั้ง)
   const DAILY_QUESTS = [
     { id: 'pushup', name: 'วิดพื้น (Push-ups)', target: 100, step: 20, unit: 'ครั้ง' },
     { id: 'situp', name: 'ซิทอัพ / แพลงก์ (Core)', target: 100, step: 20, unit: 'ครั้ง' },
@@ -490,7 +504,6 @@
     { id: 'rope', name: 'กระโดดเชือก (Jump Rope)', target: 2000, step: 500, unit: 'ครั้ง' }
   ];
 
-  // ตารางไอเท็มสุ่ม (Gacha Pool)
   const ITEM_POOL = [
     { id: 'potion_small', name: 'น้ำยาฟื้นฟูความเหนื่อยล้า (เล็ก)', rank: 'E', type: 'consumable', effect: 'exp', val: 30, desc: 'กดใช้เพื่อรับ +30 EXP ทันที', weight: 30 },
     { id: 'wolf_fang', name: 'เขี้ยวหมาป่าเหล็ก', rank: 'E', type: 'gear', desc: 'ของที่ระลึกจากการฝึกฝนช่วงเริ่มต้น', weight: 25 },
@@ -519,7 +532,7 @@
       points: 0,
       streak: 0,
       lastCompletedDate: null,
-      boxes: 1, // แจกกล่องเริ่มต้น 1 กล่องให้ลองสุ่มทันที
+      boxes: 1,
       stats: { STR: 10, AGI: 10, VIT: 10, SEN: 10 },
       inventory: [],
       daily: {
@@ -545,8 +558,7 @@
     currentUser = input;
     const saved = localStorage.getItem('sl_user_' + currentUser);
     playerData = saved ? JSON.parse(saved) : defaultData(currentUser);
-    
-    // ตรวจสอบโครงสร้างข้อมูลเผื่อมาจากเวอร์ชันเก่า
+
     if (typeof playerData.boxes !== 'number') playerData.boxes = 0;
     if (!Array.isArray(playerData.inventory)) playerData.inventory = [];
 
@@ -638,7 +650,6 @@
 
     playerData.boxes -= 1;
 
-    // สุ่มตามน้ำหนัก (Weighted Random)
     const totalWeight = ITEM_POOL.reduce((sum, item) => sum + item.weight, 0);
     let rand = Math.random() * totalWeight;
     let chosen = ITEM_POOL[0];
@@ -650,7 +661,6 @@
       rand -= item.weight;
     }
 
-    // เพิ่มเข้าคลัง (ถ้ามีอยู่แล้วให้บวกจำนวนเพิ่ม)
     const existing = playerData.inventory.find(i => i.id === chosen.id);
     if (existing) {
       existing.qty += 1;
@@ -672,207 +682,3 @@
 
     const rankColor = chosen.rank === 'S' ? 'var(--gold)' : chosen.rank === 'A' ? 'var(--purple)' : 'var(--border-glow)';
     showModal('ได้รับไอเท็มใหม่!', `คุณเปิดกล่องสุ่มและได้รับ:<br><br><strong style="color:${rankColor}; font-size:17px;">[Rank ${chosen.rank}] ${chosen.name}</strong><br><span style="font-size:12px; color:var(--text-dim);">${chosen.desc}</span>`);
-  }
-
-  function useItem(index) {
-    const item = playerData.inventory[index];
-    if (!item || item.type !== 'consumable') return;
-
-    let msg = '';
-    if (item.effect === 'exp') {
-      addExp(item.val);
-      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ได้รับ <strong>+${item.val} EXP</strong>`;
-    } else if (item.effect === 'stat_str') {
-      playerData.stats.STR += item.val;
-      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ค่าพลัง <strong>STR +${item.val}</strong>`;
-    } else if (item.effect === 'stat_agi') {
-      playerData.stats.AGI += item.val;
-      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ค่าพลัง <strong>AGI +${item.val}</strong>`;
-    } else if (item.effect === 'all_stat') {
-      playerData.stats.STR += item.val;
-      playerData.stats.AGI += item.val;
-      playerData.stats.VIT += item.val;
-      playerData.stats.SEN += item.val;
-      addExp(150);
-      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ทุกสเตตัส <strong>+${item.val}</strong> และรับ <strong>+150 EXP</strong>!`;
-    }
-
-    item.qty -= 1;
-    if (item.qty <= 0) {
-      playerData.inventory.splice(index, 1);
-    }
-
-    saveData();
-    renderAll();
-    showModal('ใช้งานไอเท็ม', msg);
-  }
-
-  function addStatPoint(statKey) {
-    if (playerData.points <= 0) return;
-    playerData.points -= 1;
-    playerData.stats[statKey] += 1;
-    saveData();
-    renderAll();
-  }
-
-  function switchTab(tab) {
-    ['quest', 'inv', 'status'].forEach(t => {
-      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-    });
-  }
-
-  function renderAll() {
-    document.getElementById('disp-name').textContent = playerData.name;
-    document.getElementById('disp-lv').textContent = playerData.lv;
-    document.getElementById('disp-title').textContent = getTitle(playerData.streak, playerData.lv);
-    document.getElementById('disp-streak').textContent = playerData.streak + ' วัน';
-
-    const maxExp = playerData.lv * 100;
-    document.getElementById('disp-exp').textContent = playerData.exp;
-    document.getElementById('disp-max-exp').textContent = maxExp;
-    document.getElementById('exp-bar').style.width = Math.min(100, (playerData.exp / maxExp) * 100) + '%';
-
-    // Render Quests
-    document.getElementById('quest-date').textContent = 'วันที่: ' + playerData.daily.date;
-    const qList = document.getElementById('quest-list');
-    qList.innerHTML = '';
-    let allDone = true;
-
-    DAILY_QUESTS.forEach(q => {
-      const cur = playerData.daily.progress[q.id] || 0;
-      const done = cur >= q.target;
-      if (!done) allDone = false;
-
-      const div = document.createElement('div');
-      div.className = 'quest-item' + (done ? ' quest-done' : '');
-      div.innerHTML = `
-        <div class="quest-info">
-          <div class="quest-name">${done ? '✅ ' : ''}${q.name}</div>
-          <div class="quest-sub">เป้าหมาย: ${q.target} ${q.unit}</div>
-        </div>
-        <div class="quest-controls">
-          <div class="count-box">${cur}/${q.target}</div>
-          <button class="btn btn-sm" onclick="updateQuest('${q.id}', ${q.step})" ${playerData.daily.claimed || done ? 'disabled' : ''}>+${q.step}</button>
-        </div>
-      `;
-      qList.appendChild(div);
-    });
-
-    const claimBtn = document.getElementById('claim-btn');
-    if (playerData.daily.claimed) {
-      claimBtn.textContent = '✔ รับรางวัลของวันนี้เรียบร้อยแล้ว';
-      claimBtn.disabled = true;
-    } else if (allDone) {
-      claimBtn.textContent = '🎁 กดรับกล่องสุ่มรางวัล + 100 EXP!';
-      claimBtn.disabled = false;
-    } else {
-      claimBtn.textContent = 'ทำเควสให้ครบเพื่อรับกล่องสุ่มรางวัล';
-      claimBtn.disabled = true;
-    }
-
-    // Render Inventory & Boxes
-    document.getElementById('disp-boxes').textContent = playerData.boxes;
-    document.getElementById('open-box-btn').disabled = playerData.boxes <= 0;
-    const boxBadge = document.getElementById('box-badge');
-    if (playerData.boxes > 0) {
-      boxBadge.textContent = playerData.boxes;
-      boxBadge.classList.remove('hidden');
-    } else {
-      boxBadge.classList.add('hidden');
-    }
-
-    const invList = document.getElementById('inv-list');
-    invList.innerHTML = '';
-    const totalItems = playerData.inventory.reduce((s, i) => s + i.qty, 0);
-    document.getElementById('inv-count').textContent = totalItems;
-
-    if (playerData.inventory.length === 0) {
-      invList.innerHTML = '<div style="text-align:center; color:var(--text-dim); font-size:13px; padding:20px;">ยังไม่มีไอเท็มในคลัง ลองเปิดกล่องสุ่มด้านบนดูสิ!</div>';
-    } else {
-      playerData.inventory.forEach((item, idx) => {
-        const el = document.createElement('div');
-        el.className = `inv-item rank-${item.rank}`;
-        el.innerHTML = `
-          <div style="flex:1; padding-right:8px;">
-            <div style="font-size:14px; font-weight:bold;">
-              <span class="rank-badge">${item.rank}</span>${item.name} <span style="color:var(--gold);">x${item.qty}</span>
-            </div>
-            <div style="font-size:11px; color:var(--text-dim); margin-top:3px;">${item.desc}</div>
-          </div>
-          ${item.type === 'consumable'
-            ? `<button class="btn btn-sm" onclick="useItem(${idx})">ใช้ไอเท็ม</button>`
-            : `<span style="font-size:11px; color:var(--border-glow); border:1px solid rgba(0,210,255,0.4); padding:3px 6px; border-radius:3px;">สมบัติ</span>`
-          }
-        `;
-        invList.appendChild(el);
-      });
-    }
-
-    // Render Stats
-    document.getElementById('disp-points').textContent = playerData.points;
-    const sGrid = document.getElementById('stats-grid');
-    sGrid.innerHTML = '';
-    Object.entries(playerData.stats).forEach(([k, v]) => {
-      const card = document.createElement('div');
-      card.className = 'stat-card';
-      card.innerHTML = `
-        <div>
-          <span style="color:var(--text-dim); font-size:12px;">${k}</span>
-          <div style="font-size:18px; font-weight:bold;">${v}</div>
-        </div>
-        ${playerData.points > 0 ? `<button class="btn btn-sm" onclick="addStatPoint('${k}')">+1</button>` : ''}
-      `;
-      sGrid.appendChild(card);
-    });
-  }
-
-  // Rest Timer Functions
-  function startRestTimer(sec) {
-    clearInterval(timerInterval);
-    let left = sec;
-    const disp = document.getElementById('timer-display');
-    disp.style.color = 'var(--gold)';
-    disp.textContent = `กำลังพัก: เหลือ ${left} วินาที`;
-
-    timerInterval = setInterval(() => {
-      left--;
-      if (left <= 0) {
-        clearInterval(timerInterval);
-        disp.style.color = 'var(--success)';
-        disp.textContent = 'หมดเวลาพัก! ลุยเซ็ตต่อไปได้!';
-      } else {
-        disp.textContent = `กำลังพัก: เหลือ ${left} วินาที`;
-      }
-    }, 1000);
-  }
-
-  function resetRestTimer() {
-    clearInterval(timerInterval);
-    const disp = document.getElementById('timer-display');
-    disp.style.color = 'var(--text-dim)';
-    disp.textContent = 'พร้อมจับเวลา (60 วินาที)';
-  }
-
-  // Modal Controls
-  function showModal(title, htmlBody) {
-    document.getElementById('modal-title').textContent = title;
-    document.getElementById('modal-body').innerHTML = htmlBody;
-    document.getElementById('sys-modal').style.display = 'flex';
-  }
-
-  function closeModal() {
-    document.getElementById('sys-modal').style.display = 'none';
-  }
-
-  // Auto-login if session exists
-  window.onload = () => {
-    const lastUser = localStorage.getItem('sl_last_user');
-    if (lastUser) {
-      document.getElementById('username-input').value = lastUser;
-      loginPlayer();
-    }
-  };
-</script>
-</body>
-</html>
